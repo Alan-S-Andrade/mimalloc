@@ -42,6 +42,9 @@ extern inline void* _mi_page_malloc_zero(mi_heap_t* heap, mi_page_t* page, size_
   if (usable != NULL) { *usable = mi_page_usable_block_size(page); };
   // pop from the free list
   page->free = mi_block_next(page, block);
+  #if defined(__GNUC__) || defined(__clang__)
+  __builtin_prefetch(page->free, 0, 0);
+  #endif
   page->used++;
   mi_assert_internal(page->free == NULL || _mi_ptr_page(page->free) == page);
   mi_assert_internal(page->block_size < MI_MAX_ALIGN_SIZE || _mi_is_aligned(block, MI_MAX_ALIGN_SIZE));
